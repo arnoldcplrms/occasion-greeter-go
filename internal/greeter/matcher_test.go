@@ -29,10 +29,10 @@ func TestFindOccasionsForDate_Match(t *testing.T) {
 func TestFindOccasionsForDate_Anniversary(t *testing.T) {
 	data := []OccasionData{
 		{
-			MaleName:             "Arnold",
-			MaleLastName:         "Ramos",
-			CoupleLastName:       "Ramos",
-			WeddingAnniversary:   "27/05/2023",
+			MaleName:              "Arnold",
+			MaleLastName:          "Ramos",
+			CoupleLastName:        "Ramos",
+			WeddingAnniversary:    "27/05/2023",
 			WeddingProfilePicture: "http://m/c.jpg",
 		},
 	}
@@ -84,5 +84,38 @@ func TestAddDaysToDateParts(t *testing.T) {
 	got := addDaysToDateParts(dateParts{Day: 31, Month: 12}, 1)
 	if got.Day != 1 || got.Month != 1 {
 		t.Errorf("expected 1/1, got %d/%d", got.Day, got.Month)
+	}
+}
+
+func TestParseDate_DDMMYYYYOnly(t *testing.T) {
+	cases := []struct {
+		in   string
+		day  int
+		mon  int
+		want bool
+	}{
+		{"05/11/1990", 5, 11, true}, // DD/MM: 5 November, not 11 May
+		{"20/07/1995", 20, 7, true},
+		{"31/12/1990", 31, 12, true},
+		{"12/31/1990", 0, 0, false}, // US order rejected
+		{"31/02/1990", 0, 0, false}, // no such calendar day
+		{"1990-12-31", 0, 0, false}, // ISO rejected
+		{"", 0, 0, false},
+	}
+	for _, c := range cases {
+		got := parseDate(c.in)
+		if !c.want {
+			if got != nil {
+				t.Errorf("parseDate(%q) = %+v, want nil", c.in, *got)
+			}
+			continue
+		}
+		if got == nil {
+			t.Errorf("parseDate(%q) = nil, want %d/%d", c.in, c.day, c.mon)
+			continue
+		}
+		if got.Day != c.day || got.Month != c.mon {
+			t.Errorf("parseDate(%q) = %d/%d, want %d/%d", c.in, got.Day, got.Month, c.day, c.mon)
+		}
 	}
 }

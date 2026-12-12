@@ -1,7 +1,6 @@
 package greeter
 
 import (
-	"strconv"
 	"strings"
 	"time"
 )
@@ -11,30 +10,23 @@ type dateParts struct {
 	Month int
 }
 
+// sheetDateLayout is the only accepted sheet date format: DD/MM/YYYY.
+// A US-style MM/DD/YYYY value like 12/31/1990 fails to parse and is skipped
+// rather than silently treated as 12 December.
+const sheetDateLayout = "02/01/2006"
+
 func parseDate(dateStr string) *dateParts {
-	if strings.TrimSpace(dateStr) == "" {
+	s := strings.TrimSpace(dateStr)
+	if s == "" {
 		return nil
 	}
 
-	parts := strings.Split(dateStr, "/")
-	if len(parts) != 3 {
-		return nil
-	}
-
-	day, err := strconv.Atoi(strings.TrimSpace(parts[0]))
-	if err != nil {
-		return nil
-	}
-	month, err := strconv.Atoi(strings.TrimSpace(parts[1]))
+	t, err := time.Parse(sheetDateLayout, s)
 	if err != nil {
 		return nil
 	}
 
-	if day < 1 || day > 31 || month < 1 || month > 12 {
-		return nil
-	}
-
-	return &dateParts{Day: day, Month: month}
+	return &dateParts{Day: t.Day(), Month: int(t.Month())}
 }
 
 func getDatePH(dayOffset int) dateParts {

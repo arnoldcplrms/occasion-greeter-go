@@ -8,7 +8,7 @@ on the 1st of the month, a summary of the month.
 
 ## Features
 
-- ⏰ Runs daily at 9 AM Philippine Time via GitHub Actions cron
+- ⏰ Runs at 3 AM Philippine Time on even UTC dates via GitHub Actions cron
 - 🎂 Sends personalized birthday greeting emails
 - 💍 Sends wedding anniversary greeting emails
 - 🖼️ Includes profile pictures in emails (downloaded from the photo manifest URL)
@@ -173,11 +173,18 @@ note explaining that no photo is available.
 
 ## Cron Schedule
 
-The workflow runs at **9 AM Philippine Time** every day:
+The workflow runs at **3 AM Philippine Time** on even UTC dates only
+(day-of-month `2-30/2`):
 
 ```YAML
-- cron: '0 1 * * *' # 1 AM UTC = 9 AM PH (UTC+8)
+- cron: '0 19 2-30/2 * *' # 7 PM UTC = 3 AM PH (UTC+8) next day
 ```
+
+GitHub Actions schedules are best-effort: runs can be delayed or dropped
+during peak load (top-of-hour especially). Check the run's start time under
+the repo's Actions tab if an email arrives late — the app itself computes
+"today" in `Asia/Manila`, so a run delayed past midnight PH will match the
+next PH date.
 
 Edit `.github/workflows/occasion-greeter.yml` to adjust.
 
@@ -216,4 +223,4 @@ go run ./cmd/test-smtp
 - `OCCASION_PHOTO_MANIFEST_URL` is the only manifest URL — the older
   `MANIFEST_URL` aliases are not supported.
 - All times are computed in `Asia/Manila`; the workflow still uses UTC cron
-  for the 9 AM PH trigger.
+  for the 3 AM PH trigger.
